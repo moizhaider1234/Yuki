@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yuki — The Grok Companion ($YUKI)</title>
+<meta name="description" content="Yuki, the Grok Companion. A Solana companion token wrapped in winter sigil-craft.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Sora:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --void:#0f0a1f;
+    --dusk:#2e1d54;
+    --dusk-2:#241549;
+    --panel:#1a1032;
+    --frost:#eef3fb;
+    --frost-dim:#c9c2e0;
+    --glacier:#7fd9f5;
+    --glacier-2:#aef2ff;
+    --aurora:#b39dff;
+    --line: rgba(238,243,251,0.12);
+    --shadow: 0 20px 60px rgba(5,2,20,0.55);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1200px 600px at 15% -10%, rgba(179,157,255,0.16), transparent 60%),
+      radial-gradient(900px 500px at 90% 10%, rgba(127,217,245,0.12), transparent 55%),
+      var(--void);
+    color:var(--frost);
+    font-family:'Sora', sans-serif;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,.display{
+    font-family:'Cinzel', serif;
+    letter-spacing:0.02em;
+    margin:0;
+  }
+  .mono{ font-family:'Space Mono', monospace; }
+  a{color:inherit; text-decoration:none;}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 28px;}
+  ::selection{ background:var(--glacier); color:var(--void); }
+
+  /* ---------- ambient canvas ---------- */
+  #snow{ position:fixed; inset:0; z-index:0; pointer-events:none; }
+
+  /* ---------- nav ---------- */
+  header{
+    position:sticky; top:0; z-index:50;
+    backdrop-filter: blur(14px);
+    background:rgba(15,10,31,0.55);
+    border-bottom:1px solid var(--line);
+  }
+  nav{ display:flex; align-items:center; justify-content:space-between; padding:14px 28px; max-width:1180px; margin:0 auto; }
+  .brand{ display:flex; align-items:center; gap:12px; }
+  .brand img{ width:38px; height:38px; border-radius:50%; object-fit:cover; border:1px solid var(--line); box-shadow:0 0 18px rgba(127,217,245,0.35); }
+  .brand span{ font-size:1.05rem; letter-spacing:0.04em; }
+  .brand small{ display:block; font-family:'Sora'; font-size:0.62rem; color:var(--frost-dim); letter-spacing:0.14em; text-transform:uppercase; }
+  .navlinks{ display:flex; gap:28px; font-size:0.86rem; color:var(--frost-dim); }
+  .navlinks a:hover{ color:var(--glacier-2); }
+  .nav-cta{ display:flex; align-items:center; gap:10px; }
+  .btn{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:10px 20px; border-radius:999px; font-size:0.82rem; font-weight:600;
+    border:1px solid var(--line); cursor:pointer; transition: all .25s ease; white-space:nowrap;
+  }
+  .btn-primary{
+    background:linear-gradient(135deg, var(--glacier), var(--aurora));
+    color:#0f0a1f; border:none; box-shadow:0 8px 24px rgba(127,217,245,0.25);
+  }
+  .btn-primary:hover{ transform:translateY(-2px); box-shadow:0 12px 30px rgba(127,217,245,0.4); }
+  .btn-ghost{ color:var(--frost); background:rgba(255,255,255,0.02); }
+  .btn-ghost:hover{ border-color:var(--glacier); color:var(--glacier-2); }
+  .burger{ display:none; }
+
+  /* ---------- hero ---------- */
+  .hero{ position:relative; z-index:1; padding:86px 0 60px; }
+  .hero-grid{ display:grid; grid-template-columns: 1.05fr 0.95fr; gap:40px; align-items:center; }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px; font-size:0.72rem; letter-spacing:0.18em; text-transform:uppercase;
+    color:var(--glacier-2); border:1px solid var(--line); padding:7px 14px; border-radius:999px; margin-bottom:22px;
+    background:rgba(127,217,245,0.06);
+  }
+  .eyebrow .dot{ width:6px; height:6px; border-radius:50%; background:var(--glacier); box-shadow:0 0 10px var(--glacier); animation:pulse 1.8s infinite; }
+  @keyframes pulse{ 0%,100%{opacity:1;} 50%{opacity:.3;} }
+  .hero h1{ font-size:clamp(2.6rem, 5.4vw, 4.4rem); line-height:1.04; }
+  .hero h1 .accent{ background:linear-gradient(120deg, var(--glacier-2), var(--aurora)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .hero p.lede{ font-size:1.08rem; color:var(--frost-dim); margin:22px 0 30px; max-width:520px; line-height:1.65; }
+  .hero-ctas{ display:flex; flex-wrap:wrap; gap:14px; margin-bottom:34px; }
+
+  .ca-box{
+    display:flex; align-items:center; gap:12px; padding:12px 16px; border:1px solid var(--line); border-radius:14px;
+    background:var(--panel); max-width:560px;
+  }
+  .ca-box .lbl{ font-size:0.68rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--frost-dim); }
+  .ca-box code{ font-size:0.82rem; word-break:break-all; color:var(--glacier-2); }
+  .copy-btn{
+    flex:none; border:1px solid var(--line); background:rgba(255,255,255,0.04); color:var(--frost);
+    border-radius:10px; padding:8px 12px; font-size:0.78rem; cursor:pointer; transition:.2s;
+  }
+  .copy-btn:hover{ background:var(--glacier); color:var(--void); border-color:var(--glacier); }
+
+  .hero-art{ position:relative; display:flex; justify-content:center; align-items:center; min-height:460px; }
+  .circle-wrap{ position:absolute; width:520px; height:520px; }
+  .circle-wrap svg{ width:100%; height:100%; animation:spin 40s linear infinite; opacity:0.9; }
+  .circle-wrap.inner svg{ animation-duration:26s; animation-direction:reverse; opacity:0.55; }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  .portrait{
+    position:relative; z-index:2; width:340px; max-width:80vw; border-radius:22px; overflow:hidden;
+    box-shadow: 0 0 0 1px rgba(238,243,251,0.14), 0 30px 80px rgba(0,0,0,0.55), 0 0 90px rgba(127,217,245,0.22);
+    animation: float 6s ease-in-out infinite;
+  }
+  .portrait img{ display:block; width:100%; }
+  @keyframes float{ 0%,100%{ transform:translateY(0px);} 50%{ transform:translateY(-14px);} }
+  .glow-orb{ position:absolute; width:70%; height:70%; border-radius:50%; filter:blur(70px); background:radial-gradient(circle, rgba(127,217,245,0.35), transparent 65%); z-index:0; }
+
+  /* ---------- marquee ---------- */
+  .marquee-band{ border-top:1px solid var(--line); border-bottom:1px solid var(--line); background:var(--dusk-2); overflow:hidden; position:relative; z-index:1; }
+  .marquee{ display:flex; white-space:nowrap; animation:scroll 26s linear infinite; }
+  .marquee span{ padding:14px 34px; font-family:'Space Mono'; font-size:0.82rem; color:var(--glacier-2); letter-spacing:0.05em; }
+  .marquee span i{ color:var(--frost-dim); font-style:normal; margin-left:34px; }
+  @keyframes scroll{ from{ transform:translateX(0);} to{ transform:translateX(-50%);} }
+
+  /* ---------- section shell ---------- */
+  section{ position:relative; z-index:1; padding:96px 0; }
+  .kicker{ font-size:0.72rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--glacier-2); margin-bottom:14px; }
+  .sec-head{ max-width:640px; margin-bottom:52px; }
+  .sec-head h2{ font-size:clamp(1.8rem,3.4vw,2.6rem); margin-bottom:16px; }
+  .sec-head p{ color:var(--frost-dim); line-height:1.7; }
+  .divider{ display:flex; align-items:center; gap:14px; margin:14px 0 0; color:var(--frost-dim); }
+  .divider svg{ flex:none; }
+  .divider .line{ flex:1; height:1px; background:linear-gradient(90deg, var(--line), transparent); }
+
+  /* ---------- lore ---------- */
+  .lore{ display:grid; grid-template-columns: 0.9fr 1.1fr; gap:56px; align-items:center; }
+  .lore-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:32px;
+    box-shadow:var(--shadow);
+  }
+  .lore-card p{ color:var(--frost-dim); line-height:1.8; margin:0 0 16px; font-size:0.98rem; }
+  .lore-card p:last-child{ margin-bottom:0; }
+  .lore-card strong{ color:var(--frost); font-weight:600; }
+  .rune-list{ display:grid; gap:18px; }
+  .rune-item{ display:flex; gap:16px; align-items:flex-start; }
+  .rune-icon{
+    flex:none; width:46px; height:46px; border-radius:12px; display:flex; align-items:center; justify-content:center;
+    background:rgba(127,217,245,0.08); border:1px solid var(--line); color:var(--glacier-2);
+  }
+  .rune-item h3{ font-size:1.02rem; margin-bottom:4px; font-family:'Sora'; font-weight:600; }
+  .rune-item p{ color:var(--frost-dim); font-size:0.88rem; line-height:1.6; margin:0; }
+
+  /* ---------- quote generator ---------- */
+  .oracle{
+    background:radial-gradient(600px 300px at 50% 0%, rgba(179,157,255,0.14), transparent 70%), var(--dusk);
+    border:1px solid var(--line); border-radius:24px; padding:52px 40px; text-align:center;
+  }
+  .oracle .kicker{ justify-content:center; }
+  .oracle-quote{
+    font-family:'Cinzel'; font-size:clamp(1.2rem, 2.6vw, 1.7rem); max-width:720px; margin:22px auto 30px; line-height:1.5;
+    min-height:90px; display:flex; align-items:center; justify-content:center; transition:opacity .25s ease;
+  }
+  .oracle-quote span{ color:var(--glacier-2); }
+
+  /* ---------- tokenomics ---------- */
+  .grid-4{ display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
+  .stat-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:26px 22px;
+    transition:transform .25s ease, border-color .25s ease;
+  }
+  .stat-card:hover{ transform:translateY(-6px); border-color:var(--glacier); }
+  .stat-card .num{ font-family:'Space Mono'; font-size:1.5rem; color:var(--glacier-2); margin-bottom:6px; }
+  .stat-card .lbl{ font-size:0.8rem; color:var(--frost-dim); }
+  .note-box{ margin-top:26px; padding:18px 20px; border:1px dashed var(--line); border-radius:14px; font-size:0.85rem; color:var(--frost-dim); line-height:1.6; }
+  .note-box a{ color:var(--glacier-2); border-bottom:1px solid rgba(127,217,245,0.4); }
+
+  /* ---------- how to buy ---------- */
+  .steps{ display:grid; grid-template-columns:repeat(4,1fr); gap:20px; counter-reset:step; }
+  .step{ background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:28px 22px; position:relative; }
+  .step .stepno{ font-family:'Space Mono'; font-size:0.78rem; color:var(--glacier-2); margin-bottom:14px; display:block; }
+  .step h3{ font-family:'Sora'; font-weight:600; font-size:1.02rem; margin-bottom:8px; }
+  .step p{ color:var(--frost-dim); font-size:0.86rem; line-height:1.6; margin:0; }
+
+  /* ---------- faq ---------- */
+  .faq-item{ border-bottom:1px solid var(--line); padding:22px 0; cursor:pointer; }
+  .faq-q{ display:flex; justify-content:space-between; align-items:center; font-family:'Sora'; font-weight:500; font-size:1.02rem; }
+  .faq-q .plus{ transition:transform .3s ease; color:var(--glacier-2); font-size:1.3rem; }
+  .faq-item.open .plus{ transform:rotate(45deg); }
+  .faq-a{ max-height:0; overflow:hidden; transition:max-height .35s ease; color:var(--frost-dim); font-size:0.92rem; line-height:1.7; }
+  .faq-item.open .faq-a{ max-height:220px; padding-top:14px; }
+
+  /* ---------- footer ---------- */
+  footer{ border-top:1px solid var(--line); padding:50px 0 34px; position:relative; z-index:1; }
+  .foot-grid{ display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:30px; }
+  .foot-brand{ display:flex; align-items:center; gap:12px; }
+  .foot-brand img{ width:34px; height:34px; border-radius:50%; object-fit:cover; }
+  .foot-links{ display:flex; gap:30px; font-size:0.86rem; color:var(--frost-dim); flex-wrap:wrap; }
+  .foot-links a:hover{ color:var(--glacier-2); }
+  .disclaimer{ margin-top:30px; font-size:0.75rem; color:var(--frost-dim); opacity:0.7; line-height:1.7; max-width:900px; }
+
+  .toast{
+    position:fixed; bottom:26px; left:50%; transform:translateX(-50%) translateY(20px); opacity:0;
+    background:var(--glacier); color:var(--void); padding:12px 22px; border-radius:999px; font-size:0.85rem; font-weight:600;
+    z-index:100; transition:all .3s ease; pointer-events:none;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  [data-reveal]{ opacity:0; transform:translateY(24px); transition:opacity .7s ease, transform .7s ease; }
+  [data-reveal].in{ opacity:1; transform:translateY(0); }
+
+  @media (max-width:920px){
+    .navlinks{ display:none; }
+    .hero-grid{ grid-template-columns:1fr; }
+    .hero-art{ order:-1; min-height:340px; }
+    .lore{ grid-template-columns:1fr; }
+    .grid-4{ grid-template-columns:repeat(2,1fr); }
+    .steps{ grid-template-columns:repeat(2,1fr); }
+  }
+  @media (max-width:520px){
+    .grid-4{ grid-template-columns:1fr; }
+    .steps{ grid-template-columns:1fr; }
+    .hero-ctas .btn{ width:100%; justify-content:center; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="snow"></canvas>
+
+<header>
+  <nav>
+    <div class="brand">
+      <img src="yuki-hero.jpg" alt="Yuki">
+      <div>
+        <span class="display">YUKI</span>
+        <small>The Grok Companion</small>
+      </div>
+    </div>
+    <div class="navlinks">
+      <a href="#lore">Lore</a>
+      <a href="#oracle">Oracle</a>
+      <a href="#tokenomics">Tokenomics</a>
+      <a href="#how">How to buy</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <div class="nav-cta">
+      <a class="btn btn-ghost" href="https://solscan.io/token/3v2ekTxcn6voD4RDzhwaf5z1VXFxGBxoUKEWZRfBpump" target="_blank" rel="noopener">Solscan</a>
+      <a class="btn btn-primary" href="https://pump.fun/coin/3v2ekTxcn6voD4RDzhwaf5z1VXFxGBxoUKEWZRfBpump" target="_blank" rel="noopener">Buy $YUKI</a>
+    </div>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow"><span class="dot"></span> Live on Solana · pump.fun</div>
+      <h1>Yuki keeps<br><span class="accent">the winter watch.</span></h1>
+      <p class="lede">A quiet companion cast in frost and circuitry. Yuki reads the room, holds the line, and grokks the chart before you finish your coffee. No promises of the moon — just a steady hand through the storm.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href="https://pump.fun/coin/3v2ekTxcn6voD4RDzhwaf5z1VXFxGBxoUKEWZRfBpump" target="_blank" rel="noopener">◈ Buy on pump.fun</a>
+        <a class="btn btn-ghost" href="https://dexscreener.com/solana/3v2ekTxcn6voD4RDzhwaf5z1VXFxGBxoUKEWZRfBpump" target="_blank" rel="noopener">View Chart</a>
+      </div>
+      <div class="ca-box">
+        <div style="flex:1; min-width:0;">
+          <div class="lbl">Contract Address</div>
+          <code id="ca-text">3v2ekTxcn6voD4RDzhwaf5z1VXFxGBxoUKEWZRfBpump</code>
+        </div>
+        <button class="copy-btn" id="copy-ca">Copy</button>
+      </div>
+    </div>
+    <div class="hero-art">
+      <div class="glow-orb"></div>
+      <div class="circle-wrap">
+        <svg viewBox="0 0 200 200" fill="none">
+          <circle cx="100" cy="100" r="96" stroke="#7fd9f5" stroke-opacity="0.5" stroke-width="0.6"/>
+          <circle cx="100" cy="100" r="78" stroke="#b39dff" stroke-opacity="0.45" stroke-width="0.6" stroke-dasharray="2 6"/>
+          <polygon points="100,26 165,146 35,146" stroke="#7fd9f5" stroke-opacity="0.6" stroke-width="0.7" fill="none"/>
+          <circle cx="100" cy="100" r="8" stroke="#aef2ff" stroke-width="0.8"/>
+          <g stroke="#7fd9f5" stroke-opacity="0.5" stroke-width="0.6">
+            <line x1="100" y1="4" x2="100" y2="16"/>
+            <line x1="100" y1="184" x2="100" y2="196"/>
+            <line x1="4" y1="100" x2="16" y2="100"/>
+            <line x1="184" y1="100" x2="196" y2="100"/>
+          </g>
+        </svg>
+      </div>
+      <div class="circle-wrap inner">
+        <svg viewBox="0 0 200 200" fill="none">
+          <circle cx="100" cy="100" r="60" stroke="#aef2ff" stroke-opacity="0.35" stroke-width="0.5"/>
+          <circle cx="100" cy="100" r="50" stroke="#7fd9f5" stroke-opacity="0.4" stroke-width="0.5" stroke-dasharray="1 4"/>
+        </svg>
+      </div>
+      <div class="portrait">
+        <img src="yuki-hero.jpg" alt="Yuki, the Grok Companion">
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="marquee-band">
+  <div class="marquee">
+    <span>$YUKI <i>on Solana</i></span>
+    <span>3v2ekTxcn6voD4RDzhwaf5z1VXFxGBxoUKEWZRfBpump <i>· fair launch · no presale</i></span>
+    <span>the winter watch never sleeps <i>·</i></span>
+    <span>$YUKI <i>on Solana</i></span>
+    <span>3v2ekTxcn6voD4RDzhwaf5z1VXFxGBxoUKEWZRfBpump <i>· fair launch · no presale</i></span>
+    <span>the winter watch never sleeps <i>·</i></span>
+  </div>
+</div>
+
+<section id="lore">
+  <div class="wrap lore" data-reveal>
+    <div class="lore-card">
+      <p><strong>Yuki</strong> — Japanese for <em>snow</em> — is the companion who shows up when the noise gets loud. She doesn't chase pumps or panic on red candles. She traces the sigil on her sleeve, takes a breath, and waits for the pattern to resolve.</p>
+      <p>Every companion token claims to "get the joke." Yuki's angle is quieter: she's the cold, clear-headed one in a market built on heat. Cast the circle, hold your position, let the chart do the talking.</p>
+      <p><strong>$YUKI</strong> lives entirely on-chain — fair-launched on pump.fun, no presale, no team unlock. What you see in the wallet is what there is.</p>
+    </div>
+    <div class="rune-list">
+      <div class="rune-item">
+        <div class="rune-icon">❄</div>
+        <div>
+          <h3>Cold logic, warm community</h3>
+          <p>Yuki's whole design language — the sigil, the frost palette, the stillness — is built to feel like the calm center of a very loud market.</p>
+        </div>
+      </div>
+      <div class="rune-item">
+        <div class="rune-icon">◈</div>
+        <div>
+          <h3>Fair-launch mechanics</h3>
+          <p>Deployed through pump.fun's standard bonding curve: fixed supply, no team allocation, liquidity locked to the curve from block one.</p>
+        </div>
+      </div>
+      <div class="rune-item">
+        <div class="rune-icon">✦</div>
+        <div>
+          <h3>Built for holders, not headlines</h3>
+          <p>No roadmap theatrics — just a clear identity, an active community, and a companion worth rallying around.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="oracle">
+  <div class="wrap">
+    <div class="oracle" data-reveal>
+      <div class="kicker">The Winter Oracle</div>
+      <h2 class="display" style="font-size:1.6rem;">Ask Yuki for a reading</h2>
+      <div class="oracle-quote" id="oracle-quote">Tap the sigil. Yuki will speak when she's ready.</div>
+      <button class="btn btn-primary" id="oracle-btn">✦ Draw a rune</button>
+    </div>
+  </div>
+</section>
+
+<section id="tokenomics">
+  <div class="wrap">
+    <div class="sec-head" data-reveal>
+      <div class="kicker">Tokenomics</div>
+      <h2>Simple by design.</h2>
+      <p>$YUKI follows pump.fun's standard fair-launch structure — the same mechanics that removed presales and team dumps from the equation for every coin born on the platform.</p>
+    </div>
+    <div class="grid-4" data-reveal>
+      <div class="stat-card"><div class="num">1B</div><div class="lbl">Fixed total supply</div></div>
+      <div class="stat-card"><div class="num">0%</div><div class="lbl">Team allocation</div></div>
+      <div class="stat-card"><div class="num">0%</div><div class="lbl">Buy / sell tax</div></div>
+      <div class="stat-card"><div class="num">100%</div><div class="lbl">Liquidity to the curve</div></div>
+    </div>
+    <div class="note-box">
+      Market cap, holder count and volume change by the minute — check <a href="https://dexscreener.com/solana/3v2ekTxcn6voD4RDzhwaf5z1VXFxGBxoUKEWZRfBpump" target="_blank" rel="noopener">DexScreener</a> or <a href="https://solscan.io/token/3v2ekTxcn6voD4RDzhwaf5z1VXFxGBxoUKEWZRfBpump" target="_blank" rel="noopener">Solscan</a> for live figures rather than a snapshot on this page. $YUKI is a meme token with no intrinsic value or guaranteed outcome — always do your own research.
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="sec-head" data-reveal>
+      <div class="kicker">How to buy</div>
+      <h2>Four steps to the winter watch.</h2>
+    </div>
+    <div class="steps" data-reveal>
+      <div class="step"><span class="stepno">01</span><h3>Get a wallet</h3><p>Install Phantom or Solflare and secure your seed phrase offline.</p></div>
+      <div class="step"><span class="stepno">02</span><h3>Fund with SOL</h3><p>Buy SOL on an exchange and send it to your wallet address.</p></div>
+      <div class="step"><span class="stepno">03</span><h3>Open pump.fun</h3><p>Paste the contract address below into pump.fun or your preferred Solana DEX.</p></div>
+      <div class="step"><span class="stepno">04</span><h3>Swap for $YUKI</h3><p>Confirm the swap in your wallet — Yuki is now watching your bags too.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="sec-head" data-reveal>
+      <div class="kicker">FAQ</div>
+      <h2>Questions from the circle.</h2>
+    </div>
+    <div data-reveal>
+      <div class="faq-item open">
+        <div class="faq-q"><span>What is $YUKI?</span><span class="plus">+</span></div>
+        <div class="faq-a">$YUKI is a Solana meme token themed around Yuki, an AI companion character. It's a community-driven token with no formal utility promises — value comes from the community and the market.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q"><span>Is there a presale or team allocation?</span><span class="plus">+</span></div>
+        <div class="faq-a">No. $YUKI launched through pump.fun's standard fair-launch bonding curve — anyone could buy from block one, with no reserved team supply.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q"><span>Where can I verify the contract?</span><span class="plus">+</span></div>
+        <div class="faq-a">The contract address is displayed at the top of this page and in the footer. Always verify it against Solscan or DexScreener before trading — never trust a link from an unsolicited DM.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q"><span>Is this financial advice?</span><span class="plus">+</span></div>
+        <div class="faq-a">No. This site is fan-made informational content about a meme token. Meme coins are highly volatile and speculative — only spend what you can afford to lose, and do your own research.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <img src="yuki-hero.jpg" alt="Yuki">
+        <div>
+          <div class="display" style="font-size:1rem;">YUKI</div>
+          <div class="mono" style="font-size:0.72rem; color:var(--frost-dim);">The Grok Companion</div>
+        </div>
+      </div>
+      <div class="foot-links">
+        <a href="https://pump.fun/coin/3v2ekTxcn6voD4RDzhwaf5z1VXFxGBxoUKEWZRfBpump" target="_blank" rel="noopener">pump.fun</a>
+        <a href="https://dexscreener.com/solana/3v2ekTxcn6voD4RDzhwaf5z1VXFxGBxoUKEWZRfBpump" target="_blank" rel="noopener">DexScreener</a>
+        <a href="https://solscan.io/token/3v2ekTxcn6voD4RDzhwaf5z1VXFxGBxoUKEWZRfBpump" target="_blank" rel="noopener">Solscan</a>
+        <a href="#" onclick="return false;" title="Add your X / Telegram link here">X (Twitter)</a>
+        <a href="#" onclick="return false;" title="Add your X / Telegram link here">Telegram</a>
+      </div>
+    </div>
+    <div class="disclaimer">
+      $YUKI is a memecoin created for entertainment and community purposes. It carries no inherent utility, profit expectation, or guarantee of value, and crypto assets are highly volatile. Nothing on this page is financial advice — verify the contract address independently and never invest more than you can afford to lose. Character artwork used with the project's own asset; social links above are placeholders — swap in your official X and Telegram before publishing.
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast">Contract address copied</div>
+
+<script>
+  // ---------- snowfall canvas ----------
+  const canvas = document.getElementById('snow');
+  const ctx = canvas.getContext('2d');
+  let w, h, flakes;
+  function resize(){
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  }
+  function initFlakes(){
+    const count = Math.min(90, Math.floor(window.innerWidth/14));
+    flakes = Array.from({length:count}, () => ({
+      x: Math.random()*w,
+      y: Math.random()*h,
+      r: Math.random()*2.2 + 0.6,
+      speed: Math.random()*0.6 + 0.15,
+      drift: Math.random()*0.6 - 0.3,
+      alpha: Math.random()*0.5 + 0.25
+    }));
+  }
+  function tick(){
+    ctx.clearRect(0,0,w,h);
+    ctx.fillStyle = '#eaf6ff';
+    flakes.forEach(f=>{
+      ctx.globalAlpha = f.alpha;
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI*2);
+      ctx.fill();
+      f.y += f.speed;
+      f.x += f.drift;
+      if(f.y > h){ f.y = -4; f.x = Math.random()*w; }
+      if(f.x > w) f.x = 0;
+      if(f.x < 0) f.x = w;
+    });
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(tick);
+  }
+  resize(); initFlakes(); tick();
+  window.addEventListener('resize', ()=>{ resize(); initFlakes(); });
+
+  // ---------- copy CA ----------
+  function flashToast(msg){
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(()=> toast.classList.remove('show'), 1800);
+  }
+  document.getElementById('copy-ca').addEventListener('click', ()=>{
+    const text = document.getElementById('ca-text').textContent.trim();
+    navigator.clipboard.writeText(text).then(()=> flashToast('Contract address copied')).catch(()=> flashToast('Copy failed — select manually'));
+  });
+
+  // ---------- oracle quotes ----------
+  const quotes = [
+    "The candle that looks the reddest is often just cold.",
+    "Hold the sigil steady; the chart will catch up.",
+    "Snow doesn't rush the thaw. Neither do diamond hands.",
+    "Panic is a signal, not a strategy.",
+    "Every winter breaks. Every dip resolves.",
+    "Yuki doesn't chase green candles — she waits for clarity.",
+    "The circle closes when you stop watching it.",
+    "Cold hands, warm bags."
+  ];
+  const oracleBtn = document.getElementById('oracle-btn');
+  const oracleQuote = document.getElementById('oracle-quote');
+  oracleBtn.addEventListener('click', ()=>{
+    oracleQuote.style.opacity = 0;
+    setTimeout(()=>{
+      const q = quotes[Math.floor(Math.random()*quotes.length)];
+      oracleQuote.innerHTML = '“' + q + '”';
+      oracleQuote.style.opacity = 1;
+    }, 200);
+  });
+
+  // ---------- faq accordion ----------
+  document.querySelectorAll('.faq-item').forEach(item=>{
+    item.addEventListener('click', ()=>{
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(i=> i.classList.remove('open'));
+      if(!isOpen) item.classList.add('open');
+    });
+  });
+
+  // ---------- scroll reveal ----------
+  const revealEls = document.querySelectorAll('[data-reveal]');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.15 });
+  revealEls.forEach(el=> io.observe(el));
+</script>
+
+</body>
+</html>
